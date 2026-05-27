@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Navbar from "@/components/navbar";
 import FraudPopup from "@/components/fraud-popup";
@@ -13,13 +13,33 @@ const koulen = Koulen({ weight: "400", subsets: ["latin"] });
 const kronaOne = Krona_One({ weight: "400", subsets: ["latin"] });
 
 export default function AboutUsPage() {
+  // 1. Lazy initialization: Membaca localStorage saat pertama kali render
+    const [currentLang, setCurrentLangState] = useState<"ID" | "EN">(() => {
+      if (typeof window !== "undefined") {
+        const savedLang = localStorage.getItem("preferredLang") as "ID" | "EN";
+        if (savedLang === "ID" || savedLang === "EN") {
+          return savedLang;
+        }
+      }
+      return "ID";
+    });
+  
+    // 2. Wrapper untuk set state dan menyimpan ke localStorage secara bersamaan
+    const setCurrentLang = (lang: React.SetStateAction<"ID" | "EN">) => {
+        setCurrentLangState((prev) => {
+          const nextLang = typeof lang === "function" ? lang(prev) : lang;
+          localStorage.setItem("preferredLang", nextLang);
+          return nextLang;
+        });
+      };
+
   return (
     <main className="relative min-h-screen bg-white overflow-x-hidden font-sans">
       {/* Peringatan Pop-up otomatis */}
       <FraudPopup />
 
       {/* Komponen Navigasi Utama */}
-      <Navbar />
+      <Navbar currentLang={currentLang} setCurrentLang={setCurrentLang} />
 
       {/* ================= HERO / JUMBOTRON SECTION ================= */}
       <section className="relative bg-[url('/about/bg-jumbotron.png')] bg-cover bg-center xl:bg-left-bottom h-[60vh] md:h-[90vh]">
@@ -30,7 +50,7 @@ export default function AboutUsPage() {
           <div className="mb-[-100px] md:mb-0 pb-12 lg:pb-0">
             <div>
               <h1 className={`${koulen.className} text-5xl sm:text-6xl md:text-8xl z-20`}>
-                TENTANG KAMI
+                {currentLang === "EN" ? "ABOUT US" : "TENTANG KAMI"}
               </h1>
             </div>
           </div>
@@ -39,7 +59,7 @@ export default function AboutUsPage() {
           <div className="w-full h-full relative hidden sm:block">
             {/* SVG Dekorasi Atas */}
             <img 
-              src="data:image/svg+xml,%3csvg%20width='527'%20height='712'%20viewBox='0%200%20527%20712'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20d='M333.236%20706C333.236%20703.054%20335.624%20700.667%20338.57%20700.667C341.515%20700.667%20343.903%20703.054%20343.903%20706C343.903%20708.946%20341.515%20711.333%20338.57%20711.333C335.624%20711.333%20333.236%20708.946%20333.236%20706ZM215.394%20479.333L214.516%20479.811L213.964%20478.795L215.049%20478.395L215.394%20479.333ZM523%20366L523.279%20365.04L526.195%20365.888L523.346%20366.938L523%20366ZM3%20214.667L2.72057%20215.627L0.0560073%20214.851L2.60275%20213.749L3%20214.667ZM479.715%206C479.715%203.05448%20482.103%200.666667%20485.049%200.666667C487.994%200.666667%20490.382%203.05448%20490.382%206C490.382%208.94552%20487.994%2011.3333%20485.049%2011.3333C482.103%2011.3333%20479.715%208.94552%20479.715%206ZM337.691%20706.477L214.516%20479.811L216.273%20478.856L339.448%20705.523L337.691%20706.477ZM215.049%20478.395L522.654%20365.062L523.346%20366.938L215.74%20480.272L215.049%20478.395ZM522.721%20366.96L2.72057%20215.627L3.27943%20213.706L523.279%20365.04L522.721%20366.96ZM2.60275%20213.749L484.651%205.08229L485.446%206.91771L3.39725%20215.584L2.60275%20213.749Z'%20fill='%23599AC8'/%3e%3c/svg%3e" 
+              src="data:image/svg+xml,%3csvg%20width='527'%20height='712'%20viewBox='0%200%20527%20712'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20d='M333.236%20706C333.236%20703.054%20335.624%20700.667%20338.57%20700.667C341.515%20700.667%20343.903%20703.054%20343.903%20706ZM215.394%20479.333L214.516%20479.811L213.964%20478.795L215.049%20478.395L215.394%20479.333ZM523%20366L523.279%20365.04L526.195%20365.888L523.346%20366.938L523%20366ZM3%20214.667L2.72057%20215.627L0.0560073%20214.851L2.60275%20213.749L3%20214.667ZM479.715%206C479.715%203.05448%20482.103%200.666667%20485.049%200.666667C487.994%200.666667%20490.382%203.05448%20490.382%206C490.382%208.94552%20487.994%2011.3333%20485.049%2011.3333C482.103%2011.3333%20479.715%208.94552%20479.715%206ZM337.691%20706.477L214.516%20479.811L216.273%20478.856L339.448%20705.523L337.691%20706.477ZM215.049%20478.395L522.654%20365.062L523.346%20366.938L215.74%20480.272L215.049%20478.395ZM522.721%20366.96L2.72057%20215.627L3.27943%20213.706L523.279%20365.04L522.721%20366.96ZM2.60275%20213.749L484.651%205.08229L485.446%206.91771L3.39725%20215.584L2.60275%20213.749Z'%20fill='%23599AC8'/%3e%3c/svg%3e" 
               className="absolute h-[250px] top-[-230px] right-[-60px] sm:h-[500px] sm:top-[-500px] sm:right-[-50px] lg:h-[550px] lg:top-[-120px] lg:right-[-150px] min-[1600px]:h-[600px] min-[1600px]:right-[-380px]" 
               alt="" 
             />
@@ -59,32 +79,51 @@ export default function AboutUsPage() {
         <div className="flex flex-col md:mx-42 xl:mx-0 mt-14 md:mt-0 xl:flex-row gap-14 md:gap-16 justify-between">
           <div>
             <div className="grid grid-cols-4 gap-3 opacity-20">
-            {Array.from({ length: 24 }).map((_, i) => (
-              <div key={i} className="w-2 h-2 bg-blue-900 rounded-full"></div>
-            ))}
-          </div>
+              {Array.from({ length: 24 }).map((_, i) => (
+                <div key={i} className="w-2 h-2 bg-blue-900 rounded-full"></div>
+              ))}
+            </div>
           </div>
           
           <div className="max-w-[1000px]">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               <div className="md:col-span-3 space-y-5">
                 <h2 className={`${kronaOne.className} text-2xl text-[#003B6B] uppercase tracking-wide`}>
-                  SEJARAH KAMI
+                  {currentLang === "EN" ? "OUR HISTORY" : "SEJARAH KAMI"}
                 </h2>
                 
                 <div className="space-y-6 font-spartan font-normal text-lg md:text-2xl text-[#003B6B] text-justify leading-relaxed">
-                  <p>
-                    <span className="font-bold">2022</span> - PT. Prima Synergy Petroleum Indonesia (PSPI) adalah hasil dari pelebaran bisnis PT. Prima Artha Adhirajasa (PAA) sebuah perusahaan yang bergerak di bidang pendistribusian BBM sejak Oktober 2022 dengan keagenan PT. Elnusa Petrofin.
-                  </p>
-                  <p>
-                    <span className="font-bold">2023</span> - Pada Desember 2022, PT. Prima Artha Adhirajasa berhasil memperluas cakupan distribusinya ke wilayah Sulawesi. Lalu, pada 2023, jalur pendistribusian PT. Prima Artha Adhirajasa semakin luas hingga mencakup seluruh wilayah Sumatera dan Sulawesi.
-                  </p>
-                  <p>
-                    <span className="font-bold">2024</span> - Dengan pengalaman yang solid di industri ini, PT. Prima Synergy Petroleum Indonesia didirikan pada tahun 2024 dengan tujuan untuk menghadirkan kualitas yang lebih baik dan telah resmi terdaftar sebagai mitra PT. Pertamina Patra Niaga. Berbekal pengalaman dan kinerja yang maksimal, perusahaan ini berhasil memperluas cakupan distribusinya ke wilayah Sumbagut, Sumbangsel, Kalimantan, dan Sulawesi.
-                  </p>
-                  <p>
-                    <span className="font-bold">2025</span> - PT. Prima Synergy Petroleum Indonesia akan terus berkomitmen untuk memberikan pelayanan dan kualitas terbaik kepada para mitra, serta bekerja sama dengan PT. Prima Artha Adhirajasa dalam menyediakan jasa pengantaran sebagai transportir yang aman, cepat, dan terpercaya.
-                  </p>
+                  {currentLang === "EN" ? (
+                    <>
+                      <p>
+                        <span className="font-bold">2022</span> - PT. Prima Synergy Petroleum Indonesia (PSPI) is the result of the business expansion of PT. Prima Artha Adhirajasa (PAA), a company engaged in fuel distribution since October 2022 under the agency of PT. Elnusa Petrofin.
+                      </p>
+                      <p>
+                        <span className="font-bold">2023</span> - In December 2022, PT. Prima Artha Adhirajasa successfully expanded its distribution coverage to the Sulawesi region. Then, in 2023, PT. Prima Artha Adhirajasa distribution routes expanded further to cover the entire regions of Sumatra and Sulawesi.
+                      </p>
+                      <p>
+                        <span className="font-bold">2024</span> - Backed by solid experience in this industry, PT. Prima Synergy Petroleum Indonesia was established in 2024 with the aim of delivering better quality and has been officially registered as a partner of PT. Pertamina Patra Niaga. Equipped with extensive experience and maximum performance, the company successfully expanded its distribution coverage to Northern Sumatra (Sumbagut), Southern Sumatra (Sumbagsel), Kalimantan, and Sulawesi.
+                      </p>
+                      <p>
+                        <span className="font-bold">2025</span> - PT. Prima Synergy Petroleum Indonesia remains continuously committed to providing the best service and quality to partners, working hand in hand with PT. Prima Artha Adhirajasa in delivering transportation services as a safe, fast, and trusted transporter.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p>
+                        <span className="font-bold">2022</span> - PT. Prima Synergy Petroleum Indonesia (PSPI) adalah hasil dari pelebaran bisnis PT. Prima Artha Adhirajasa (PAA) sebuah perusahaan yang bergerak di bidang pendistribusian BBM sejak Oktober 2022 dengan keagenan PT. Elnusa Petrofin.
+                      </p>
+                      <p>
+                        <span className="font-bold">2023</span> - Pada Desember 2022, PT. Prima Artha Adhirajasa berhasil memperluas cakupan distribusinya ke wilayah Sulawesi. Lalu, pada 2023, jalur pendistribusian PT. Prima Artha Adhirajasa semakin luas hingga mencakup seluruh wilayah Sumatera dan Sulawesi.
+                      </p>
+                      <p>
+                        <span className="font-bold">2024</span> - Dengan pengalaman yang solid di industri ini, PT. Prima Synergy Petroleum Indonesia didirikan pada tahun 2024 dengan tujuan untuk menghadirkan kualitas yang lebih baik dan telah resmi terdaftar sebagai mitra PT. Pertamina Patra Niaga. Berbekal pengalaman dan kinerja yang maksimal, perusahaan ini berhasil memperluas cakupan distribusinya ke wilayah Sumbagut, Sumbangsel, Kalimantan, dan Sulawesi.
+                      </p>
+                      <p>
+                        <span className="font-bold">2025</span> - PT. Prima Synergy Petroleum Indonesia akan terus berkomitmen untuk memberikan pelayanan dan kualitas terbaik kepada para mitra, serta bekerja sama dengan PT. Prima Artha Adhirajasa dalam menyediakan jasa pengantaran sebagai transportir yang aman, cepat, dan terpercaya.
+                      </p>
+                    </>
+                  )}
                 </div>
               </div>
 
@@ -93,14 +132,17 @@ export default function AboutUsPage() {
                 <img 
                   src="/about/map-about.png" 
                   className="relative w-full h-auto object-contain rounded-xl" 
-                  alt="Peta Wilayah Operasional MOR Pertamina PT. Prima Synergy Petroleum Indonesia" 
+                  alt={currentLang === "EN" ? "Operational Region Map MOR Pertamina PT. Prima Synergy Petroleum Indonesia" : "Peta Wilayah Operasional MOR Pertamina PT. Prima Synergy Petroleum Indonesia"} 
                 />
               </div>
 
               <div className="md:col-span-3 mt-[-20px]">
                 <div>
                   <p className="font-spartan font-normal text-lg md:text-2xl text-[#003B6B] text-justify leading-relaxed">
-                    Dalam waktu singkat, kami telah melayani lebih dari 300 pelanggan di berbagai provinsi di Indonesia, membuktikan komitmen kami untuk selalu menjadi yang terbaik.
+                    {currentLang === "EN" 
+                      ? "In a short period, we have served more than 300 customers across various provinces in Indonesia, proving our commitment to always be the best."
+                      : "Dalam waktu singkat, kami telah melayani lebih dari 300 pelanggan di berbagai provinsi di Indonesia, membuktikan komitmen kami untuk selalu menjadi yang terbaik."
+                    }
                   </p>
                 </div>
               </div>
@@ -125,9 +167,14 @@ export default function AboutUsPage() {
                 </div>
               </div>
               <div className="flex-1 font-spartan text-[#003B6B] grid gap-2 sm:translate-y-[-5px]">
-                <h3 className="font-bold text-xl sm:text-3xl md:text-2xl lg:text-3xl">Menjadi Mitra Terpercaya</h3>
+                <h3 className="font-bold text-xl sm:text-3xl md:text-2xl lg:text-3xl">
+                  {currentLang === "EN" ? "Become a Trusted Partner" : "Menjadi Mitra Terpercaya"}
+                </h3>
                 <p className="text-md sm:text-xl lg:text-2xl font-normal lg:leading-relaxed text-justify">
-                  Membangun citra sebagai jaringan distribusi Bio Solar B40 yang dipercaya di seluruh Indonesia, kami berkomitmen untuk menyediakan solusi energi yang efisien dan ramah lingkungan bagi setiap pelanggan.
+                  {currentLang === "EN" 
+                    ? "Building our reputation as a trusted Bio Solar B40 distribution network across Indonesia, we are committed to providing efficient and environmentally friendly energy solutions for every customer."
+                    : "Membangun citra sebagai jaringan distribusi Bio Solar B40 yang dipercaya di seluruh Indonesia, kami berkomitmen untuk menyediakan solusi energi yang efisien dan ramah lingkungan bagi setiap pelanggan."
+                  }
                 </p>
               </div>
             </li>
@@ -140,9 +187,14 @@ export default function AboutUsPage() {
                 </div>
               </div>
               <div className="flex-1 font-spartan text-[#003B6B] grid gap-2 sm:translate-y-[-5px]">
-                <h3 className="font-bold text-xl sm:text-3xl md:text-2xl lg:text-3xl">Inovasi Berkelanjutan</h3>
+                <h3 className="font-bold text-xl sm:text-3xl md:text-2xl lg:text-3xl">
+                  {currentLang === "EN" ? "Continuous Innovation" : "Inovasi Berkelanjutan"}
+                </h3>
                 <p className="text-md sm:text-xl lg:text-2xl font-normal lg:leading-relaxed text-justify">
-                  Secara aktif mengembangkan dan meluncurkan produk inovatif yang memenuhi kebutuhan pasar, memastikan bahwa setiap tantangan energi dapat teratasi dengan solusi terbaik dari kami.
+                  {currentLang === "EN" 
+                    ? "Actively developing and launching innovative products that fulfill market demands, ensuring that every energy challenge can be resolved with our best solutions."
+                    : "Secara aktif mengembangkan dan meluncurkan produk inovatif yang memenuhi kebutuhan pasar, memastikan bahwa setiap tantangan energi dapat teratasi dengan solusi terbaik dari kami."
+                  }
                 </p>
               </div>
             </li>
@@ -155,9 +207,14 @@ export default function AboutUsPage() {
                 </div>
               </div>
               <div className="flex-1 font-spartan text-[#003B6B] grid gap-2 sm:translate-y-[-5px]">
-                <h3 className="font-bold text-xl sm:text-3xl md:text-2xl lg:text-3xl">Pelayanan Prima</h3>
+                <h3 className="font-bold text-xl sm:text-3xl md:text-2xl lg:text-3xl">
+                  {currentLang === "EN" ? "Excellent Service" : "Pelayanan Prima"}
+                </h3>
                 <p className="text-md sm:text-xl lg:text-2xl font-normal lg:leading-relaxed text-justify">
-                  Memberikan layanan cepat dan responsif yang melebihi ekspektasi pelanggan, menciptakan pengalaman yang memuaskan dan menjalin hubungan jangka panjang yang kuat.
+                  {currentLang === "EN" 
+                    ? "Delivering fast and responsive services that exceed customer expectations, creating satisfying experiences and establishing robust, long-term relationships."
+                    : "Memberikan layanan cepat dan responsif yang melebihi ekspektasi pelanggan, menciptakan pengalaman yang memuaskan dan menjalin hubungan jangka panjang yang kuat."
+                  }
                 </p>
               </div>
             </li>
@@ -170,9 +227,14 @@ export default function AboutUsPage() {
                 </div>
               </div>
               <div className="flex-1 font-spartan text-[#003B6B] grid gap-2 sm:translate-y-[-5px]">
-                <h3 className="font-bold text-xl sm:text-3xl md:text-2xl lg:text-3xl">Sinergi dan Integrasi</h3>
+                <h3 className="font-bold text-xl sm:text-3xl md:text-2xl lg:text-3xl">
+                  {currentLang === "EN" ? "Synergy and Integration" : "Sinergi dan Integrasi"}
+                </h3>
                 <p className="text-md sm:text-xl lg:text-2xl font-normal lg:leading-relaxed text-justify">
-                  Membangun kolaborasi yang solid dengan berbagai mitra, menciptakan sinergi yang saling menguntungkan dan menjadikan kami perusahaan terintegrasi dengan standar tertinggi.
+                  {currentLang === "EN" 
+                    ? "Building solid collaboration with multiple partners, creating mutually beneficial synergies, and positioning ourselves as an integrated enterprise with the highest standards."
+                    : "Membangun kolaborasi yang solid dengan berbagai mitra, menciptakan sinergi yang saling menguntungkan dan menjadikan kami perusahaan terintegrasi dengan standar tertinggi."
+                  }
                 </p>
               </div>
             </li>
@@ -185,9 +247,14 @@ export default function AboutUsPage() {
                 </div>
               </div>
               <div className="flex-1 font-spartan text-[#003B6B] grid gap-2 sm:translate-y-[-5px]">
-                <h3 className="font-bold text-xl sm:text-3xl md:text-2xl lg:text-3xl">Tanggung Jawab Sosial Berkelanjutan</h3>
+                <h3 className="font-bold text-xl sm:text-3xl md:text-2xl lg:text-3xl">
+                  {currentLang === "EN" ? "Sustainable Social Responsibility" : "Tanggung Jawab Sosial Berkelanjutan"}
+                </h3>
                 <p className="text-md sm:text-xl lg:text-2xl font-normal lg:leading-relaxed text-justify">
-                  Mengimplementasikan praktek tanggung jawab sosial yang berkelanjutan, memberikan dampak positif bagi masyarakat dan lingkungan sekitar, serta berkontribusi pada pembangunan yang lebih baik.
+                  {currentLang === "EN" 
+                    ? "Implementing sustainable social responsibility practices, imparting a positive impact on the surrounding community and environment, and contributing to a better development."
+                    : "Mengimplementasikan praktek tanggung jawab sosial yang berkelanjutan, memberikan dampak positif bagi masyarakat dan lingkungan sekitar, serta berkontribusi pada pembangunan yang lebih baik."
+                  }
                 </p>
               </div>
             </li>
@@ -205,7 +272,7 @@ export default function AboutUsPage() {
         <div className="text-center mx-container px-4">
           <div>
             <h2 className={`${koulen.className} text-2xl sm:text-4xl md:text-5xl xl:text-6xl text-[#003B6B] tracking-wide uppercase`}>
-              Struktur Perusahaan
+              {currentLang === "EN" ? "Company Structure" : "Struktur Perusahaan"}
             </h2>
           </div>
         </div>
@@ -214,7 +281,7 @@ export default function AboutUsPage() {
         <div className="max-w-5xl mx-auto mt-4 mx-container flex justify-center px-4 w-full">
           <img 
             src="/about/company-structure.png" 
-            alt="Bagan Struktur Organisasi Manajemen Perusahaan" 
+            alt={currentLang === "EN" ? "Management Organizational Structure Chart" : "Bagan Struktur Organisasi Manajemen Perusahaan"} 
             className="w-full md:w-[70vw] h-auto object-contain rounded-xl shadow-sm" 
           />
         </div>
@@ -234,7 +301,7 @@ export default function AboutUsPage() {
           {/* Kontak Kami */}
           <div className="md:col-span-4 space-y-4">
             <h4 className="font-bold text-xl text-[#003B6B] tracking-wider uppercase border-b pb-2">
-              Kontak Kami
+              {currentLang === "EN" ? "Contact Us" : "Kontak Kami"}
             </h4>
             <div className="space-y-3 text-lg font-medium text-gray-600">
               <a href="tel:08116540207" className="flex items-center space-x-3 hover:text-blue-600 transition-colors group">
@@ -255,7 +322,7 @@ export default function AboutUsPage() {
           {/* Alamat */}
           <div className="md:col-span-4 space-y-4">
             <h4 className="font-bold text-xl text-[#003B6B] tracking-wider uppercase border-b pb-2">
-              Alamat
+              {currentLang === "EN" ? "Address" : "Alamat"}
             </h4>
             <div className="space-y-2 text-base md:text-lg text-gray-600 leading-relaxed font-medium">
               <p className="font-bold text-gray-900">Prima Synergy Petroleum Indonesia</p>
@@ -288,7 +355,7 @@ export default function AboutUsPage() {
           target="_blank"
           rel="noopener noreferrer"
           className="bg-[#25D366] hover:bg-[#20ba5a] text-white p-3 md:p-4 rounded-full shadow-2xl transition-all duration-300 hover:scale-110 flex items-center justify-center group"
-          aria-label="Hubungi kami via WhatsApp"
+          aria-label={currentLang === "EN" ? "Contact us via WhatsApp" : "Hubungi kami via WhatsApp"}
         >
           <MessageCircle className="w-6 h-6 md:w-7 h-7 fill-white text-[#25D366]" />
         </a>

@@ -14,9 +14,13 @@ const menuItems = [
   { href: "/lacak", label: { ID: "INFORMASI PENGIRIMAN", EN: "DELIVERY INFO" } },
 ];
 
-export default function Navbar() {
+interface NavbarProps {
+  currentLang: "ID" | "EN";
+  setCurrentLang: (lang: "ID" | "EN") => void;
+}
+
+export default function Navbar({ currentLang, setCurrentLang }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [currentLang, setCurrentLang] = useState<"ID" | "EN">("ID");
   const [isDesktopDropdownOpen, setIsDesktopDropdownOpen] = useState(false);
   const [isMobileDropdownOpen, setIsMobileDropdownOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -202,7 +206,7 @@ export default function Navbar() {
           </button>
         </div>
 
-        <div className="flex flex-col items-center justify-center flex-1 space-y-4 text-base font-bold tracking-wider px-6 overflow-y-auto py-6">
+        <div className="flex flex-col items-center justify-start flex-1 space-y-4 text-base font-bold tracking-wider px-6 overflow-y-auto py-6">
           {menuItems.map((item, index) => (
             <Link 
               key={index} 

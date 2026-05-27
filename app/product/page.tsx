@@ -1,24 +1,89 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import FraudPopup from "@/components/fraud-popup";
 import Navbar from "@/components/navbar";
 import { MessageCircle, Phone, Mail } from "lucide-react";
 
+// Dictionary untuk Multi-bahasa (ID / EN)
+const content = {
+  ID: {
+    heroTitle: "PRODUK KAMI",
+    commitmentTitle: "Kami Berkomitmen",
+    commitmentDesc: "untuk mendukung program Kementerian Energi dan Sumber Daya Mineral dalam meningkatkan pasokan energi bersih secara berkelanjutan.",
+    b40Desc: (
+      <>
+        Sebagai bagian dari inisiatif ini, kami memperkenalkan <span className="font-semibold text-[#00528C]">Bio Diesel Solar B40</span>, yang terdiri dari <span className="font-semibold text-[#00528C]">40% minyak sawit (FAME) dan 60% solar diesel (Fosil)</span> sebagai solusi untuk mendukung penggunaan energi yang lebih ramah lingkungan.
+      </>
+    ),
+    fameLabel: "MINYAK SAWIT",
+    solarLabel: "SOLAR DIESEL",
+    tableTitle: "HARGA PRODUK",
+    thProduct: "JENIS PRODUK",
+    thRegion: "WIL HARGAs",
+    ctaTitle: "HUBUNGI KAMI UNTUK HARGA TERBAIK",
+    ctaDesc: "Kami akan memberikan penawaran harga terbaik yang kompetitif untuk produk pilihan operasional industri Anda.",
+    ctaBtn: "KONTAK KAMI",
+    footerContact: "Kontak Kami",
+    footerAddress: "Alamat",
+  },
+  EN: {
+    heroTitle: "OUR PRODUCTS",
+    commitmentTitle: "Our Commitment",
+    commitmentDesc: "to support the Ministry of Energy and Mineral Resources program in sustainably increasing the supply of clean energy.",
+    b40Desc: (
+      <>
+        As part of this initiative, we introduce <span className="font-semibold text-[#00528C]">Bio Diesel Solar B40</span>, consisting of <span className="font-semibold text-[#00528C]">40% palm oil (FAME) and 60% diesel fuel (Fossil)</span> as a solution to support environment-friendly energy utilization.
+      </>
+    ),
+    fameLabel: "PALM OIL (FAME)",
+    solarLabel: "DIESEL FUEL",
+    tableTitle: "PRODUCT PRICE",
+    thProduct: "PRODUCT TYPE",
+    thRegion: "PRICE REGION",
+    ctaTitle: "CONTACT US FOR THE BEST PRICE",
+    ctaDesc: "We will provide the most competitive and best price offers for your industrial operational product of choice.",
+    ctaBtn: "CONTACT US",
+    footerContact: "Contact Us",
+    footerAddress: "Address",
+  },
+};
+
 export default function ProdukPage() {
+  // Ambil preferensi bahasa dari localStorage dengan aman saat inisialisasi awal
+  const [currentLang, setCurrentLang] = useState<"ID" | "EN">(() => {
+    if (typeof window !== "undefined") {
+      const savedLang = localStorage.getItem("preferredLang") as "ID" | "EN";
+      if (savedLang === "ID" || savedLang === "EN") return savedLang;
+    }
+    return "ID";
+  });
+  
+  // Fungsi penukar bahasa yang sinkron dengan komponen Navbar dan localStorage
+  const handleLanguageChange = (lang: React.SetStateAction<"ID" | "EN">) => {
+    setCurrentLang((prev) => {
+      const nextLang = typeof lang === "function" ? lang(prev) : lang;
+      localStorage.setItem("preferredLang", nextLang);
+      return nextLang;
+    });
+  };
+
+  // Mengambil data berdasarkan bahasa aktif
+  const t = content[currentLang];
+
   return (
     <main className="bg-white min-h-screen">
       {/* Peringatan Pop-up otomatis */}
       <FraudPopup />
 
       {/* Komponen Navigasi Utama */}
-      <Navbar />
+      <Navbar currentLang={currentLang} setCurrentLang={handleLanguageChange} />
 
       {/* ================= HERO / JUMBOTRON SECTION ================= */}
       <section className="relative bg-[url('/product/bg-jumbotron.png')] bg-cover bg-bottom h-[60vh] md:h-[80vh] overflow-hidden">
         {/* Lapisan Gradasi Biru Jumbotron */}
-        <div className="absolute inset-0 z-10  mix-blend-multiply pointer-events-none" />
+        <div className="absolute inset-0 z-10 mix-blend-multiply pointer-events-none" />
 
         <div className="flex items-end h-full w-full relative z-20">
           <div className="relative w-full h-2/5">
@@ -29,8 +94,8 @@ export default function ProdukPage() {
                 alt="truck" 
                 className="w-[530px] md:w-[650px] lg:w-[900px] object-contain"
               />
-              <h1 className="font-koulen max-[540px]:text-[70px] min-[540px]:text-[100px] md:text-[100px] lg:text-[195px] leading-[0.8] text-white max-w-72 sm:max-w-96 bg-transparent border-0 ml-[-115px] mt-[20px] md:ml-[-140px] md:mt-[50px] lg:ml-[-193px] lg:mt-[70px] select-none tracking-wider"> 
-                PRODUK KAMI 
+              <h1 className="font-koulen max-[540px]:text-[60px] min-[540px]:text-[90px] md:text-[100px] lg:text-[195px] leading-[0.8] text-white max-w-72 sm:max-w-96 bg-transparent border-0 ml-[-115px] mt-[20px] md:ml-[-140px] md:mt-[50px] lg:ml-[-193px] lg:mt-[70px] select-none tracking-wider uppercase"> 
+                {t.heroTitle}
               </h1>
             </div>
           </div>
@@ -57,9 +122,9 @@ export default function ProdukPage() {
 
             {/* Blok Teks Komitmen */}
             <div className="space-y-6">
-              <h2 className="font-krona-one text-2xl md:text-3xl text-[#00528C]">Kami Berkomitmen</h2>
+              <h2 className="font-krona-one text-2xl md:text-3xl text-[#00528C]">{t.commitmentTitle}</h2>
               <p className="font-spartan font-normal text-lg md:text-xl md:leading-relaxed text-justify text-gray-700">
-                untuk mendukung program Kementerian Energi dan Sumber Daya Mineral dalam meningkatkan pasokan energi bersih secara berkelanjutan.
+                {t.commitmentDesc}
               </p>
             </div>
 
@@ -71,7 +136,7 @@ export default function ProdukPage() {
             {/* Penjelasan Produk B40 */}
             <div className="space-y-8">
               <p className="font-spartan font-normal text-lg md:text-xl md:leading-relaxed text-justify text-gray-700">
-                Sebagai bagian dari inisiatif ini, kami memperkenalkan <span className="font-semibold text-[#00528C]">Bio Diesel Solar B40</span>, yang terdiri dari <span className="font-semibold text-[#00528C]">40% minyak sawit (FAME) dan 60% solar diesel (Fosil)</span> sebagai solusi untuk mendukung penggunaan energi yang lebih ramah lingkungan.
+                {t.b40Desc}
               </p>
               
               {/* Lingkaran Persentase Proporsi Komposisi (Biru & Abu-Abu) */}
@@ -84,7 +149,7 @@ export default function ProdukPage() {
                       <span className="font-koulen text-xl md:text-3xl font-medium text-gray-400">%</span>
                     </div>
                   </div>
-                  <h5 className="font-spartan text-base md:text-xl font-bold text-[#00528C] tracking-wide"> MINYAK SAWIT </h5>
+                  <h5 className="font-spartan text-center text-sm md:text-xl font-bold text-[#00528C] tracking-wide uppercase"> {t.fameLabel} </h5>
                 </div>
 
                 {/* 60% SOLAR (Utama - Biru) */}
@@ -95,7 +160,7 @@ export default function ProdukPage() {
                       <span className="font-koulen text-2xl md:text-4xl font-medium text-[#00528C]">%</span>
                     </div>
                   </div>
-                  <h5 className="font-spartan text-lg md:text-2xl font-bold text-[#00528C] tracking-wide"> SOLAR DIESEL </h5>
+                  <h5 className="font-spartan text-center text-base md:text-2xl font-bold text-[#00528C] tracking-wide uppercase"> {t.solarLabel} </h5>
                 </div>
               </div>
             </div>
@@ -108,7 +173,7 @@ export default function ProdukPage() {
       <section className="bg-[#00528C] px-2 py-12 md:py-20">
         <div className="mx-container pb-6 space-y-6 md:space-y-10">
           <div>
-            <h2 className="px-6 font-koulen font-normal text-4xl md:text-5xl text-white tracking-wide"> HARGA PRODUK </h2>
+            <h2 className="px-6 font-koulen font-normal text-4xl md:text-5xl text-white tracking-wide uppercase"> {t.tableTitle} </h2>
           </div>
           
           <div className="border-[#006cb8] border-2 rounded-2xl overflow-hidden shadow-2xl bg-white">
@@ -116,15 +181,15 @@ export default function ProdukPage() {
               <table className="w-full text-xs md:text-base border-collapse">
                 <thead>
                   <tr className="bg-[#003d6b] text-white border-b border-[#006cb8]">
-                    <th colSpan={2} className="px-6 py-4 text-left font-semibold tracking-wider border-r border-[#006cb8]/30">JENIS PRODUK</th>
-                    <th className="px-6 py-4 text-center font-semibold tracking-wider border-r border-[#006cb8]/30">WIL <br/> HARGA 1</th>
-                    <th className="px-6 py-4 text-center font-semibold tracking-wider border-r border-[#006cb8]/30">WIL <br/> HARGA 2</th>
-                    <th className="px-6 py-4 text-center font-semibold tracking-wider border-r border-[#006cb8]/30">WIL <br/> HARGA 3</th>
-                    <th className="px-6 py-4 text-center font-semibold tracking-wider">WIL <br/> HARGA 4</th>
+                    <th colSpan={2} className="px-6 py-4 text-left font-semibold tracking-wider border-r border-[#006cb8]/30 uppercase">{t.thProduct}</th>
+                    <th className="px-6 py-4 text-center font-semibold tracking-wider border-r border-[#006cb8]/30 uppercase">{currentLang === "ID" ? "WIL" : "REG"}<br/>{currentLang === "ID" ? "HARGA 1" : "PRICE 1"}</th>
+                    <th className="px-6 py-4 text-center font-semibold tracking-wider border-r border-[#006cb8]/30 uppercase">{currentLang === "ID" ? "WIL" : "REG"}<br/>{currentLang === "ID" ? "HARGA 2" : "PRICE 2"}</th>
+                    <th className="px-6 py-4 text-center font-semibold tracking-wider border-r border-[#006cb8]/30 uppercase">{currentLang === "ID" ? "WIL" : "REG"}<br/>{currentLang === "ID" ? "HARGA 3" : "PRICE 3"}</th>
+                    <th className="px-6 py-4 text-center font-semibold tracking-wider uppercase">{currentLang === "ID" ? "WIL" : "REG"}<br/>{currentLang === "ID" ? "HARGA 4" : "PRICE 4"}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#006cb8]/20">
-                  {/* Baris 1: Light Blue Row */}
+                  {/* Baris 1 */}
                   <tr className="bg-blue-50/40 hover:bg-blue-50 transition-colors">
                     <td className="px-6 py-4 font-semibold text-gray-800 border-r border-[#006cb8]/20">Bio Solar B40</td>
                     <td className="px-6 py-4 text-center text-xs text-gray-500 border-r border-[#006cb8]/20"><span className="font-medium text-gray-700">IDR/kl</span><br/><span>USD/kl</span></td>
@@ -133,7 +198,7 @@ export default function ProdukPage() {
                     <td className="px-6 py-4 text-center border-r border-[#006cb8]/20"><span className="font-semibold text-[#00528C]">Rp 21.450</span><br/><span className="text-sm text-gray-500">$1.29</span></td>
                     <td className="px-6 py-4 text-center"><span className="font-semibold text-[#00528C]">Rp 21.600</span><br/><span className="text-sm text-gray-500">$1.30</span></td>
                   </tr>
-                  {/* Baris 2: White Row */}
+                  {/* Baris 2 */}
                   <tr className="bg-white hover:bg-blue-50 transition-colors">
                     <td className="px-6 py-4 font-semibold text-gray-800 border-r border-[#006cb8]/20">MFO Low Sulphur*</td>
                     <td className="px-6 py-4 text-center text-xs text-gray-500 border-r border-[#006cb8]/20"><span className="font-medium text-gray-700">IDR/kl</span><br/><span>USD/kl</span></td>
@@ -142,7 +207,7 @@ export default function ProdukPage() {
                     <td className="px-6 py-4 text-center border-r border-[#006cb8]/20"><span className="font-semibold text-[#00528C]">Rp 16.150</span><br/><span className="text-sm text-gray-500">$0.97</span></td>
                     <td className="px-6 py-4 text-center"><span className="font-semibold text-[#00528C]">Rp 16.150</span><br/><span className="text-sm text-gray-500">$0.97</span></td>
                   </tr>
-                  {/* Baris 3: Light Blue Row */}
+                  {/* Baris 3 */}
                   <tr className="bg-blue-50/40 hover:bg-blue-50 transition-colors">
                     <td className="px-6 py-4 font-semibold text-gray-800 border-r border-[#006cb8]/20">MFO High Sulphur 180 Cst</td>
                     <td className="px-6 py-4 text-center text-xs text-gray-500 border-r border-[#006cb8]/20"><span className="font-medium text-gray-700">IDR/kl</span><br/><span>USD/kl</span></td>
@@ -151,7 +216,7 @@ export default function ProdukPage() {
                     <td className="px-6 py-4 text-center border-r border-[#006cb8]/20"><span className="font-semibold text-[#00528C]">Rp 13.850</span><br/><span className="text-sm text-gray-500">$0.83</span></td>
                     <td className="px-6 py-4 text-center"><span className="font-semibold text-[#00528C]">Rp 14.000</span><br/><span className="text-sm text-gray-500">$0.84</span></td>
                   </tr>
-                  {/* Baris 4: White Row */}
+                  {/* Baris 4 */}
                   <tr className="bg-white hover:bg-blue-50 transition-colors">
                     <td className="px-6 py-4 font-semibold text-gray-800 border-r border-[#006cb8]/20">Dexlite</td>
                     <td className="px-6 py-4 text-center text-xs text-gray-500 border-r border-[#006cb8]/20"><span className="font-medium text-gray-700">IDR/kl</span><br/><span>USD/kl</span></td>
@@ -160,7 +225,7 @@ export default function ProdukPage() {
                     <td className="px-6 py-4 text-center border-r border-[#006cb8]/20"><span className="font-semibold text-[#00528C]">Rp 21.550</span><br/><span className="text-sm text-gray-500">$1.30</span></td>
                     <td className="px-6 py-4 text-center"><span className="font-semibold text-[#00528C]">Rp 21.700</span><br/><span className="text-sm text-gray-500">$1.30</span></td>
                   </tr>
-                  {/* Baris 5: Light Blue Row */}
+                  {/* Baris 5 */}
                   <tr className="bg-blue-50/40 hover:bg-blue-50 transition-colors">
                     <td className="px-6 py-4 font-semibold text-gray-800 border-r border-[#006cb8]/20">Pertalite</td>
                     <td className="px-6 py-4 text-center text-xs text-gray-500 border-r border-[#006cb8]/20"><span className="font-medium text-gray-700">IDR/kl</span><br/><span>USD/kl</span></td>
@@ -180,22 +245,22 @@ export default function ProdukPage() {
       {/* ================= SECTION CTA / CONTACT US ================= */}
       <section className="w-full px-6 sm:px-16 py-16 md:px-32 md:py-24 bg-[#003d6b] text-center relative overflow-hidden">
         <div className="text-white space-y-4 mb-10 sm:mb-14 relative z-10">
-          <h2 className="krona-one text-xl sm:text-2xl md:text-3xl tracking-wide">
-            HUBUNGI KAMI UNTUK HARGA TERBAIK
+          <h2 className="font-krona-one text-xl sm:text-2xl md:text-3xl tracking-wide uppercase">
+            {t.ctaTitle}
           </h2>
-          <p className="spartan font-normal text-base md:text-lg opacity-90 max-w-2xl mx-auto">
-            Kami akan memberikan penawaran harga terbaik yang kompetitif untuk produk pilihan operasional industri Anda.
+          <p className="font-spartan font-normal text-base md:text-lg opacity-90 max-w-2xl mx-auto">
+            {t.ctaDesc}
           </p>
         </div>
         
-        {/* Tombol CTA Dengan Tema Biru Terang Solid Kontras */}
+        {/* Tombol CTA */}
         <a 
           href="https://wa.me/6282278831282" 
           rel="noopener noreferrer" 
           target="_blank" 
-          className="krona-one inline-block text-white text-base md:text-xl px-12 py-4 md:px-20 md:py-5 bg-[#0072bc] hover:bg-[#00528C] transition-all rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1 duration-200 tracking-wider"
+          className="font-krona-one inline-block text-white text-base md:text-xl px-12 py-4 md:px-20 md:py-5 bg-[#0072bc] hover:bg-[#00528C] transition-all rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1 duration-200 tracking-wider uppercase"
         > 
-          KONTAK KAMI 
+          {t.ctaBtn} 
         </a>
       </section>
 
@@ -213,7 +278,7 @@ export default function ProdukPage() {
           {/* Kontak Kami */}
           <div className="md:col-span-4 space-y-4">
             <h4 className="font-bold text-xl text-[#003B6B] tracking-wider uppercase border-b pb-2">
-              Kontak Kami
+              {t.footerContact}
             </h4>
             <div className="space-y-3 text-lg font-medium text-gray-600">
               <a href="tel:08116540207" className="flex items-center space-x-3 hover:text-blue-600 transition-colors group">
@@ -234,7 +299,7 @@ export default function ProdukPage() {
           {/* Alamat */}
           <div className="md:col-span-4 space-y-4">
             <h4 className="font-bold text-xl text-[#003B6B] tracking-wider uppercase border-b pb-2">
-              Alamat
+              {t.footerAddress}
             </h4>
             <div className="space-y-2 text-base md:text-lg text-gray-600 leading-relaxed font-medium">
               <p className="font-bold text-gray-900">Prima Synergy Petroleum Indonesia</p>

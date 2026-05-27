@@ -7,6 +7,27 @@ import { Icon } from "@iconify/react"; // Menggunakan komponen Iconify React yan
 import { MessageCircle, Phone, Mail } from "lucide-react";
 
 export default function TrackingPage() {
+  // 1. Lazy initialization: Membaca localStorage saat pertama kali render
+    const [currentLang, setCurrentLangState] = useState<"ID" | "EN">(() => {
+      if (typeof window !== "undefined") {
+        const savedLang = localStorage.getItem("preferredLang") as "ID" | "EN";
+        if (savedLang === "ID" || savedLang === "EN") {
+          return savedLang;
+        }
+      }
+      return "ID";
+    });
+  
+    // 2. Wrapper untuk set state dan menyimpan ke localStorage secara bersamaan
+    const setCurrentLang = (lang: React.SetStateAction<"ID" | "EN">) => {
+        setCurrentLangState((prev) => {
+          const nextLang = typeof lang === "function" ? lang(prev) : lang;
+          localStorage.setItem("preferredLang", nextLang);
+          return nextLang;
+        });
+      };
+  
+
   const [trackingCode, setTrackingCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
@@ -28,7 +49,7 @@ export default function TrackingPage() {
   return (
     <>
       <FraudPopup />
-      <Navbar />
+      <Navbar currentLang={currentLang} setCurrentLang={setCurrentLang} />
 
       {/* Bagian Utama dengan Latar Belakang Oranye */}
       <main className="bg-[#00528C] min-h-screen pt-28 pb-16 md:pt-32 md:pb-32 flex flex-col justify-center">

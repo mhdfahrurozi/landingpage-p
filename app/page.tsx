@@ -1,4 +1,6 @@
-import React from "react";
+"use client";
+
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Navbar from "@/components/navbar";
 import FraudPopup from "@/components/fraud-popup";
@@ -8,13 +10,112 @@ import { MessageCircle, Phone, Mail } from "lucide-react";
 import { Koulen } from "next/font/google";
 const koulen = Koulen({ weight: "400", subsets: ["latin"] });
 
+// Kamus Multi-bahasa untuk Konten Halaman Utama
+const contentData = {
+  downloadBtn: {
+    ID: "Unduh Company Profile",
+    EN: "Download Company Profile",
+  },
+  aboutDesc: {
+    ID: (
+      <>
+        adalah agen resmi <span className="font-semibold text-gray-900">Pertamina Patra Niaga</span> yang 
+        menyediakan berbagai produk berkualitas dengan pelayanan tercepat dan terbaik. Kami berkomitmen 
+        untuk menjadi jaringan distribusi Bio Solar B40 terpercaya di seluruh Indonesia yang menawarkan 
+        berbagai pilihan produk berkualitas tinggi dan ramah lingkungan.
+      </>
+    ),
+    EN: (
+      <>
+        is an official agent of <span className="font-semibold text-gray-900">Pertamina Patra Niaga</span> that 
+        provides various quality products with the fastest and best service. We are committed 
+        to becoming a trusted Bio Solar B40 distribution network across Indonesia, offering 
+        a wide selection of high-quality and environmentally friendly products.
+      </>
+    ),
+  },
+  pilar1Title: {
+    ID: "Orientasi Integrasi",
+    EN: "Integration Orientation",
+  },
+  pilar1Desc: {
+    ID: "Membangun hubungan yang saling menguntungkan dengan memastikan kelancaran operasional dalam jaringan distribusi yang terintegrasi.",
+    EN: "Building mutually beneficial relationships by ensuring operational smoothness within an integrated distribution network.",
+  },
+  pilar2Title: {
+    ID: "Potensi Kolaboratif",
+    EN: "Collaborative Potential",
+  },
+  pilar2Desc: {
+    ID: "Menciptakan sinergi yang kuat melalui kolaborasi yang menguntungkan bagi semua pihak.",
+    EN: "Creating strong synergy through mutually beneficial collaboration for all parties involved.",
+  },
+  pilar3Title: {
+    ID: "Sinergi Kemitraan",
+    EN: "Partnership Synergy",
+  },
+  pilar3Desc: {
+    ID: "Menghubungkan Produsen dan Konsumen dengan cara yang efektif dan efisien.",
+    EN: "Connecting Producers and Consumers in an effective and efficient manner.",
+  },
+  vismisSubtitle: {
+    ID: "VISI DARI PERUSAHAAN",
+    EN: "COMPANY VISION",
+  },
+  vismisSubtitleMisi: {
+    ID: "MISI DARI PERUSAHAAN",
+    EN: "COMPANY MISSION",
+  },
+  visiText: {
+    ID: "Menjadi jaringan distribusi Bio Solar B40 yang terpercaya dan beroperasi secara optimal di seluruh Indonesia.",
+    EN: "To become a trusted and optimally operating Bio Solar B40 distribution network throughout Indonesia.",
+  },
+  misi1Text: {
+    ID: "Mengembangkan produk inovatif dan menyuguhkan berbagai layanan yang sesuai dengan kebutuhan jaringan kami.",
+    EN: "Developing innovative products and providing various services that meet the needs of our network.",
+  },
+  misi2Text: {
+    ID: "Membangun sinergi terbaik untuk menjadi perusahaan terintegrasi dengan standar tinggi dalam tanggung jawab sosial perusahaan.",
+    EN: "Building the best synergy to become an integrated company with high standards in corporate social responsibility.",
+  },
+  footerContact: {
+    ID: "Kontak Kami",
+    EN: "Contact Us",
+  },
+  footerAddress: {
+    ID: "Alamat",
+    EN: "Address",
+  },
+};
+
 export default function LandingPage() {
+  // 1. Inisialisasi state langsung membaca localStorage dengan aman
+  const [currentLang, setCurrentLang] = useState<"ID" | "EN">(() => {
+    // Karena Next.js menggunakan Server-Side Rendering (SSR), kita harus cek 
+    // apakah kode sedang berjalan di browser (window tidak undefined)
+    if (typeof window !== "undefined") {
+      const savedLang = localStorage.getItem("preferredLang") as "ID" | "EN";
+      if (savedLang === "ID" || savedLang === "EN") return savedLang;
+    }
+    return "ID"; // Default jika belum ada yang tersimpan atau saat di-render di server
+  });
+
+  // 2. Fungsi penukar bahasa yang sekaligus menyimpan pilihan ke browser (TETAP SAMA)
+  const handleLanguageChange = (lang: React.SetStateAction<"ID" | "EN">) => {
+    setCurrentLang((prev) => {
+      const nextLang = typeof lang === "function" ? lang(prev) : lang;
+      localStorage.setItem("preferredLang", nextLang);
+      return nextLang;
+    });
+  };
+
   return (
     <main className="relative min-h-screen bg-white overflow-x-hidden font-sans">
       {/* Peringatan Pop-up otomatis */}
       <FraudPopup />
 
-      <Navbar />
+      {/* Gunakan fungsi handleLanguageChange agar state tersimpan di localStorage */}
+      <Navbar currentLang={currentLang} setCurrentLang={handleLanguageChange} />
 
       {/* ================= HERO SECTION ================= */}
       <section className="relative w-full h-[60vh] md:h-[85vh] lg:h-screen bg-[url('/bg-jumbotron.png')] bg-cover bg-bottom flex flex-col justify-between overflow-hidden">
@@ -55,7 +156,7 @@ export default function LandingPage() {
                   rel="noopener noreferrer" 
                   className="inline-flex items-center justify-center bg-[#00528C] hover:bg-[#004170] cursor-pointer text-xs md:text-sm font-medium tracking-wide px-8 h-10 md:h-12 rounded-full text-white shadow-md transition-all duration-300"
                 >
-                  Unduh Company Profile
+                  {contentData.downloadBtn[currentLang]}
                 </a>
               </div>
             </div>
@@ -111,10 +212,7 @@ export default function LandingPage() {
               PT. Prima Synergy Petroleum Indonesia
             </h2>
             <p className="font-spartan text-xl md:text-2xl text-[#003B6B] leading-relaxed text-justify max-w-4xl">
-              adalah agen resmi <span className="font-semibold text-gray-900">Pertamina Patra Niaga</span> yang 
-              menyediakan berbagai produk berkualitas dengan pelayanan tercepat dan terbaik. Kami berkomitmen 
-              untuk menjadi jaringan distribusi Bio Solar B40 terpercaya di seluruh Indonesia yang menawarkan 
-              berbagai pilihan produk berkualitas tinggi dan ramah lingkungan.
+              {contentData.aboutDesc[currentLang]}
             </p>
           </div>
 
@@ -136,30 +234,30 @@ export default function LandingPage() {
           {/* Pilar 1 */}
           <div className="space-y-3">
             <h3 className="font-krona text-lg md:text-xl font-bold text-[#004B87] tracking-wider uppercase">
-              Orientasi Integrasi
+              {contentData.pilar1Title[currentLang]}
             </h3>
-            <p className="font-spartan text-lg md:text-xl  text-[#004B87] leading-relaxed max-w-xs mx-auto">
-              Membangun hubungan yang saling menguntungkan dengan memastikan kelancaran operasional dalam jaringan distribusi yang terintegrasi.
+            <p className="font-spartan text-lg md:text-xl   text-[#004B87] leading-relaxed max-w-xs mx-auto">
+              {contentData.pilar1Desc[currentLang]}
             </p>
           </div>
 
           {/* Pilar 2 */}
           <div className="space-y-3 py-6 md:py-0">
             <h3 className="font-krona text-lg md:text-xl font-bold text-[#004B87] tracking-wider uppercase">
-              Potensi Kolaboratif
+              {contentData.pilar2Title[currentLang]}
             </h3>
-            <p className="font-spartan text-lg md:text-xl  text-[#004B87] leading-relaxed max-w-xs mx-auto">
-              Menciptakan sinergi yang kuat melalui kolaborasi yang menguntungkan bagi semua pihak.
+            <p className="font-spartan text-lg md:text-xl   text-[#004B87] leading-relaxed max-w-xs mx-auto">
+              {contentData.pilar2Desc[currentLang]}
             </p>
           </div>
 
           {/* Pilar 3 */}
           <div className="space-y-3">
             <h3 className="font-krona text-lg md:text-xl font-bold text-[#004B87] tracking-wider uppercase">
-              Sinergi Kemitraan
+              {contentData.pilar3Title[currentLang]}
             </h3>
-            <p className="font-spartan text-lg md:text-xl  text-[#004B87] leading-relaxed max-w-xs mx-auto">
-              Menghubungkan Produsen danamp; Konsumen dengan cara yang efektif dan efisien.
+            <p className="font-spartan text-lg md:text-xl   text-[#004B87] leading-relaxed max-w-xs mx-auto">
+              {contentData.pilar3Desc[currentLang]}
             </p>
           </div>
         </div>
@@ -190,12 +288,12 @@ export default function LandingPage() {
                   VISI
                 </h1>
                 <h2 className="font-krona text-base md:text-lg lg:text-xl tracking-widest text-white/90 mt-1">
-                  VISI DARI PERUSAHAAN
+                  {contentData.vismisSubtitle[currentLang]}
                 </h2>
               </div>
               <div className="md:col-span-2 mt-4">
                 <p className="font-spartan text-lg md:text-xl lg:text-2xl font-light leading-relaxed text-white/90">
-                  Menjadi jaringan distribusi Bio Solar B40 yang terpercaya dan beroperasi secara optimal di seluruh Indonesia.
+                  {contentData.visiText[currentLang]}
                 </p>
               </div>
             </div>
@@ -210,7 +308,7 @@ export default function LandingPage() {
                     MISI
                   </h1>
                   <h2 className="font-krona text-base md:text-lg lg:text-xl tracking-widest text-white/90 mt-1">
-                    MISI DARI PERUSAHAAN
+                    {contentData.vismisSubtitleMisi[currentLang]}
                   </h2>
                 </div>
 
@@ -222,7 +320,7 @@ export default function LandingPage() {
                       <img src="/idea-icon.svg" className="h-16 md:h-20 lg:h-24 w-auto" alt="Idea Icon" />
                     </div>
                     <p className="font-spartan text-base md:text-lg lg:text-xl font-light leading-relaxed text-white/90 pt-2">
-                      Mengembangkan produk inovatif dan menyuguhkan berbagai layanan yang sesuai dengan kebutuhan jaringan kami.
+                      {contentData.misi1Text[currentLang]}
                     </p>
                   </div>
 
@@ -232,7 +330,7 @@ export default function LandingPage() {
                       <img src="/global-icon.svg" className="h-20 md:24 w-auto" alt="Global Icon" />
                     </div>
                     <p className="font-spartan text-base md:text-lg lg:text-xl font-light leading-relaxed text-white/90 pt-2">
-                      Membangun sinergi terbaik untuk menjadi perusahaan terintegrasi dengan standar tinggi dalam tanggung jawab sosial perusahaan.
+                      {contentData.misi2Text[currentLang]}
                     </p>
                   </div>
                 </div>
@@ -258,7 +356,7 @@ export default function LandingPage() {
           {/* Kontak Kami */}
           <div className="md:col-span-4 space-y-4">
             <h4 className="font-krona text-2xl text-[#003B6B] tracking-wider uppercase border-b pb-2">
-              Kontak Kami
+              {contentData.footerContact[currentLang]}
             </h4>
             <div className="font-spartan space-y-3 text-lg font-medium text-gray-600">
               <a href="tel:08116540207" className="flex items-center space-x-3 hover:text-blue-600 transition-colors group">
@@ -279,7 +377,7 @@ export default function LandingPage() {
           {/* Alamat */}
           <div className="md:col-span-4 space-y-4">
             <h4 className="font-krona text-2xl text-[#003B6B] tracking-wider uppercase border-b pb-2">
-              Alamat
+              {contentData.footerAddress[currentLang]}
             </h4>
             <div className="font-spartan space-y-2 text-base md:text-lg text-gray-600 leading-relaxed font-medium">
               <p className="font-bold text-gray-900">Prima Synergy Petroleum Indonesia</p>

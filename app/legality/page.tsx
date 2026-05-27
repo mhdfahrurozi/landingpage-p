@@ -1,11 +1,79 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Navbar from "@/components/navbar";
 import FraudPopup from "@/components/fraud-popup";
 import { MessageCircle, Phone, Mail } from "lucide-react";
 
 export default function LegalitasPage() {
+  // 1. Lazy initialization: Membaca localStorage saat pertama kali render
+    const [currentLang, setCurrentLangState] = useState<"ID" | "EN">(() => {
+      if (typeof window !== "undefined") {
+        const savedLang = localStorage.getItem("preferredLang") as "ID" | "EN";
+        if (savedLang === "ID" || savedLang === "EN") {
+          return savedLang;
+        }
+      }
+      return "ID";
+    });
+  
+    // 2. Wrapper untuk set state dan menyimpan ke localStorage secara bersamaan
+    const setCurrentLang = (lang: React.SetStateAction<"ID" | "EN">) => {
+        setCurrentLangState((prev) => {
+          const nextLang = typeof lang === "function" ? lang(prev) : lang;
+          localStorage.setItem("preferredLang", nextLang);
+          return nextLang;
+        });
+      };
+
+  // Konten Multibahasa
+  const content = {
+    ID: {
+      title: "LEGALITAS",
+      subtitle: "KemitRAAN DENGAN PT. PERTAMINA PATRA NIAGA",
+      description: "Sebagai agen resmi PT. Pertamina, kami memastikan bahwa bahan bakar Bio Solar B40 yang kami distribusikan memiliki kualitas yang sesuai dengan standar nasional. Dengan jaringan distribusi yang luas dan dukungan dari Pertamina, kami berkomitmen untuk memberikan pelayanan terbaik kepada pelanggan kami di seluruh negeri.",
+      imgAltPartner: "Mitra Resmi Pertamina",
+      contactTitle: "Kontak Kami",
+      addressTitle: "Alamat",
+      partnerStatus: "OFFICIAL",
+      partnerSub: "PARTNER",
+      waAria: "Hubungi kami via WhatsApp",
+      documents: {
+        npwp: "NPWP",
+        siup: "SIUP (OSS)",
+        akta: "AKTA PENDIRIAN",
+        skKemenkumham: "SK KEMENKUMHAM",
+        kepham: "KEPHAM PERUBAHAN ANGGARAN",
+        kontrak: "KONTRAK LINTAS REGION",
+        simfit: "SIMFIT NO. 055 TAHUN 2025 SUMBAGUT",
+        rup: "RUP PANAS BUMI",
+      }
+    },
+    EN: {
+      title: "LEGALITY",
+      subtitle: "PARTNERSHIP WITH PT. PERTAMINA PATRA NIAGA",
+      description: "As an official agent of PT. Pertamina, we ensure that the Bio Solar B40 fuel we distribute meets national quality standards. Supported by a comprehensive distribution network and Pertamina's backing, we are fully committed to delivering exceptional services to our customers nationwide.",
+      imgAltPartner: "Official Partner of Pertamina",
+      contactTitle: "Contact Us",
+      addressTitle: "Address",
+      partnerStatus: "OFFICIAL",
+      partnerSub: "PARTNER",
+      waAria: "Contact us via WhatsApp",
+      documents: {
+        npwp: "TAX ID (NPWP)",
+        siup: "BUSINESS LICENSE (SIUP OSS)",
+        akta: "DEED OF INCORPORATION",
+        skKemenkumham: "MINISTRY OF LAW AND HUMAN RIGHTS DECREE (SK KEMENKUMHAM)",
+        kepham: "AMENDMENT OF ARTICLES OF ASSOCIATION (KEPHAM)",
+        kontrak: "CROSS-REGION CONTRACT",
+        simfit: "SIMFIT NO. 055 YEAR 2025 SUMBAGUT",
+        rup: "GEOTHERMAL RUP",
+      }
+    }
+  };
+
+  const t = content[currentLang];
+
   return (
     <main className="bg-white min-h-screen">
 
@@ -13,8 +81,7 @@ export default function LegalitasPage() {
       <FraudPopup />
 
       {/* Komponen Navigasi Utama */}
-      <Navbar />
-
+      <Navbar currentLang={currentLang} setCurrentLang={setCurrentLang} />
 
       {/* Spacer Header Top Bar (Menyesuaikan Tinggi Navbar Anda) */}
       <div className="h-[120px] bg-[#025692]"></div>
@@ -31,14 +98,14 @@ export default function LegalitasPage() {
           
           <div className="space-y-4 flex-1">
             <h1 className="font-koulen text-4xl md:text-6xl text-[#00528C] tracking-wide">
-              LEGALITAS
+              {t.title}
             </h1>
             <div className="space-y-3">
               <h2 className="font-koulen text-lg md:text-xl text-[#00528C] leading-snug">
-                KEMITRAAN DENGAN PT. PERTAMINA PATRA NIAGA
+                {t.subtitle}
               </h2>
               <p className="font-spartan font-normal text-gray-600 text-sm md:text-base text-justify leading-relaxed">
-                Sebagai agen resmi PT. Pertamina, kami memastikan bahwa bahan bakar Bio Solar B40 yang kami distribusikan memiliki kualitas yang sesuai dengan standar nasional. Dengan jaringan distribusi yang luas dan dukungan dari Pertamina, kami berkomitmen untuk memberikan pelayanan terbaik kepada pelanggan kami di seluruh negeri.
+                {t.description}
               </p>
             </div>
           </div>
@@ -50,7 +117,7 @@ export default function LegalitasPage() {
         <div className="bg-white p-3 rounded-2xl">
           <img 
             src="/legals/legal-01.png" 
-            alt="Mitra Resmi Pertamina" 
+            alt={t.imgAltPartner} 
             className="w-full h-auto rounded-xl object-contain mx-auto"
           />
         </div>
@@ -65,7 +132,7 @@ export default function LegalitasPage() {
           <div className="space-y-6">
             <div className="border-b-2 border-[#599AC8] pb-3">
               <h3 className="koulen font-normal text-2xl md:text-4xl text-[#00528C] tracking-wide">
-                NPWP
+                {t.documents.npwp}
               </h3>
             </div>
             <div className="bg-slate-50 p-3 sm:p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-300">
@@ -77,7 +144,7 @@ export default function LegalitasPage() {
           <div className="space-y-6">
             <div className="border-b-2 border-[#599AC8] pb-3">
               <h3 className="koulen font-normal text-2xl md:text-4xl text-[#00528C] tracking-wide">
-                SIUP (OSS)
+                {t.documents.siup}
               </h3>
             </div>
             <div className="bg-slate-50 p-3 sm:p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-300">
@@ -89,7 +156,7 @@ export default function LegalitasPage() {
           <div className="space-y-6">
             <div className="border-b-2 border-[#599AC8] pb-3">
               <h3 className="koulen font-normal text-2xl md:text-4xl text-[#00528C] tracking-wide">
-                AKTA PENDIRIAN
+                {t.documents.akta}
               </h3>
             </div>
             <div className="bg-slate-50 p-3 sm:p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-300">
@@ -101,7 +168,7 @@ export default function LegalitasPage() {
           <div className="space-y-6">
             <div className="border-b-2 border-[#599AC8] pb-3">
               <h3 className="koulen font-normal text-2xl md:text-4xl text-[#00528C] tracking-wide">
-                SK KEMENKUMHAM
+                {t.documents.skKemenkumham}
               </h3>
             </div>
             <div className="bg-slate-50 p-3 sm:p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-300">
@@ -113,7 +180,7 @@ export default function LegalitasPage() {
           <div className="space-y-6">
             <div className="border-b-2 border-[#599AC8] pb-3">
               <h3 className="koulen font-normal text-2xl md:text-4xl text-[#00528C] tracking-wide">
-                KEPHAM PERUBAHAN ANGGARAN
+                {t.documents.kepham}
               </h3>
             </div>
             <div className="bg-slate-50 p-3 sm:p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-300">
@@ -125,7 +192,7 @@ export default function LegalitasPage() {
           <div className="space-y-6">
             <div className="border-b-2 border-[#599AC8] pb-3">
               <h3 className="koulen font-normal text-2xl md:text-4xl text-[#00528C] tracking-wide">
-                KONTRAK LINTAS REGION
+                {t.documents.kontrak}
               </h3>
             </div>
             <div className="bg-slate-50 p-3 sm:p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-300">
@@ -137,7 +204,7 @@ export default function LegalitasPage() {
           <div className="space-y-6">
             <div className="border-b-2 border-[#599AC8] pb-3">
               <h3 className="koulen font-normal text-2xl md:text-4xl text-[#00528C] tracking-wide">
-                SIMFIT NO. 055 TAHUN 2025 SUMBAGUT
+                {t.documents.simfit}
               </h3>
             </div>
             <div className="bg-slate-50 p-3 sm:p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-300">
@@ -149,7 +216,7 @@ export default function LegalitasPage() {
           <div className="space-y-6">
             <div className="border-b-2 border-[#599AC8] pb-3">
               <h3 className="koulen font-normal text-2xl md:text-4xl text-[#00528C] tracking-wide">
-                RUP PANAS BUMI
+                {t.documents.rup}
               </h3>
             </div>
             <div className="bg-white p-2 border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300">
@@ -199,7 +266,7 @@ export default function LegalitasPage() {
           {/* Kontak Kami */}
           <div className="md:col-span-4 space-y-4">
             <h4 className="font-bold text-xl text-[#003B6B] tracking-wider uppercase border-b pb-2">
-              Kontak Kami
+              {t.contactTitle}
             </h4>
             <div className="space-y-3 text-lg font-medium text-gray-600">
               <a href="tel:08116540207" className="flex items-center space-x-3 hover:text-blue-600 transition-colors group">
@@ -220,7 +287,7 @@ export default function LegalitasPage() {
           {/* Alamat */}
           <div className="md:col-span-4 space-y-4">
             <h4 className="font-bold text-xl text-[#003B6B] tracking-wider uppercase border-b pb-2">
-              Alamat
+              {t.addressTitle}
             </h4>
             <div className="space-y-2 text-base md:text-lg text-gray-600 leading-relaxed font-medium">
               <p className="font-bold text-gray-900">Prima Synergy Petroleum Indonesia</p>
@@ -240,7 +307,7 @@ export default function LegalitasPage() {
         {/* Logo Pertamina Rekanan */}
         <div className="bg-white/90 p-2 rounded-md shadow-md border flex items-center space-x-1 backdrop-blur-sm mb-1 scale-90 md:scale-100 transform origin-bottom-right">
           <div className="text-[9px] font-bold text-gray-500 leading-none text-right">
-            OFFICIAL<br/><span className="text-red-600">PARTNER</span>
+            {t.partnerStatus}<br/><span className="text-red-600">{t.partnerSub}</span>
           </div>
           <div className="font-black text-xs italic tracking-tighter text-blue-800">
             PERTAMINA <span className="text-red-500 text-[10px]">PATRA NIAGA</span>
@@ -253,7 +320,7 @@ export default function LegalitasPage() {
           target="_blank"
           rel="noopener noreferrer"
           className="bg-[#25D366] hover:bg-[#20ba5a] text-white p-3 md:p-4 rounded-full shadow-2xl transition-all duration-300 hover:scale-110 flex items-center justify-center group"
-          aria-label="Hubungi kami via WhatsApp"
+          aria-label={t.waAria}
         >
           <MessageCircle className="w-6 h-6 md:w-7 h-7 fill-white text-[#25D366]" />
         </a>
