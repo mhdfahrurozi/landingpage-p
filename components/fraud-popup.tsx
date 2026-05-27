@@ -9,13 +9,28 @@ export default function FraudPopup() {
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    // Memberikan delay sedikit agar efek transisi pop-up terasa smooth
-    const timer = setTimeout(() => setIsOpen(true), 800);
-    return () => clearTimeout(timer);
+    // 1. Cek apakah di sesi ini user sudah pernah melihat/menutup popup
+    const hasSeenPopup = sessionStorage.getItem("hasSeenFraudPopup");
+
+    // 2. Jika belum pernah, berikan delay sedikit agar transisi terasa smooth
+    if (!hasSeenPopup) {
+      const timer = setTimeout(() => setIsOpen(true), 800);
+      return () => clearTimeout(timer);
+    }
   }, []);
 
+  // 3. Fungsi untuk menangani perubahan status Dialog (buka/tutup)
+  const handleOpenChange = (open: boolean) => {
+    setIsOpen(open);
+    
+    // Jika dialog ditutup (open === false), simpan status ke sessionStorage
+    if (!open) {
+      sessionStorage.setItem("hasSeenFraudPopup", "true");
+    }
+  };
+
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-[90%] sm:max-w-2xl bg-transparent border-none rounded-lg shadow-2xl p-0 overflow-hidden z-[110] outline-none">
         {/* Visually Hidden Title untuk keperluan Aksesibilitas (Screen Reader) */}
         <DialogTitle className="sr-only">Pengumuman Hati-Hati Penipuan</DialogTitle>
