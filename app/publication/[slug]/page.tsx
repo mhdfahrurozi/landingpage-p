@@ -6,6 +6,8 @@ import Link from "next/link";
 import Navbar from "@/components/navbar";
 import FraudPopup from "@/components/fraud-popup";
 import { Phone, Mail, MessageCircle, ArrowLeft, Calendar } from "lucide-react";
+import { Icon } from "@iconify/react";
+
 
 // Struktur data publikasi yang mendukung multi-bahasa (ID & EN)
 const initialPublications = [
@@ -235,7 +237,11 @@ export default function PublicationDetailPage() {
           rel="noopener noreferrer"
           className="bg-[#25D366] hover:bg-[#20ba5a] text-white p-3 md:p-4 rounded-full shadow-2xl transition-all duration-300 hover:scale-110 flex items-center justify-center group"
         >
-          <MessageCircle className="w-6 h-6 md:w-7 h-7 fill-white text-[#25D366]" />
+          <Icon 
+            icon="logos:whatsapp-icon"
+            className="h-6 w-6 md:h-7 md:w-7"
+            aria-hidden="true"
+          />
         </a>
       </div>
     </>

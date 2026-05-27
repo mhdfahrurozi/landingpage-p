@@ -5,6 +5,8 @@ import Image from "next/image";
 import Navbar from "@/components/navbar";
 import FraudPopup from "@/components/fraud-popup";
 import { MessageCircle, Phone, Mail } from "lucide-react";
+import { Icon } from "@iconify/react";
+
 
 // Import font pendukung dari Next.js Google Fonts
 import { Koulen, Krona_One } from "next/font/google";
@@ -351,14 +353,17 @@ export default function AboutUsPage() {
 
         {/* Tombol WA */}
         <a
-          href="https://wa.me/628116540207"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="bg-[#25D366] hover:bg-[#20ba5a] text-white p-3 md:p-4 rounded-full shadow-2xl transition-all duration-300 hover:scale-110 flex items-center justify-center group"
-          aria-label={currentLang === "EN" ? "Contact us via WhatsApp" : "Hubungi kami via WhatsApp"}
-        >
-          <MessageCircle className="w-6 h-6 md:w-7 h-7 fill-white text-[#25D366]" />
-        </a>
+        href="https://wa.me/628116540207"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="hover:scale-110 transition-all duration-300 drop-shadow-lg flex items-center justify-center"
+      >
+        <Icon 
+          icon="logos:whatsapp-icon"
+          className="h-12 w-12 md:h-16 md:w-16"
+          aria-hidden="true"
+        />
+      </a>
       </div>
     </main>
   );
